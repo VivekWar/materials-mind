@@ -1,0 +1,202 @@
+[
+  {
+    "query": "4140 chromoly steel",
+    "relevant": ["AISI 4140"],
+    "kind": "grade"
+  },
+  {
+    "query": "type 316L stainless steel",
+    "relevant": ["316L"],
+    "kind": "grade"
+  },
+  {
+    "query": "7075 aluminum alloy",
+    "relevant": ["Aluminum 7075"],
+    "kind": "grade"
+  },
+  {
+    "query": "Inconel 718",
+    "relevant": ["Inconel 718"],
+    "kind": "grade"
+  },
+  {
+    "query": "duplex stainless steel 2205",
+    "relevant": ["Duplex 2205"],
+    "kind": "grade"
+  },
+  {
+    "query": "Ti-6Al-4V ELI Grade 23",
+    "relevant": ["Grade 23 (Ti-6Al-4V ELI)"],
+    "kind": "grade"
+  },
+  {
+    "query": "99.5% purity alumina ceramic",
+    "relevant": ["Alumina (Al2O3) 99.5%"],
+    "kind": "grade"
+  },
+  {
+    "query": "Type V Portland cement",
+    "relevant": ["Portland Cement Type V"],
+    "kind": "grade"
+  },
+  {
+    "query": "ISO VG 68 mineral oil",
+    "relevant": ["Mineral Oil (ISO VG 68)"],
+    "kind": "grade"
+  },
+  {
+    "query": "marine grade plywood",
+    "relevant": ["Plywood (Marine Grade)"],
+    "kind": "grade"
+  },
+  {
+    "query": "PVDF",
+    "relevant": ["Polyvinylidene Fluoride (PVDF)"],
+    "kind": "acronym"
+  },
+  {
+    "query": "UHMWPE",
+    "relevant": ["Polyethylene (UHMWPE)"],
+    "kind": "acronym"
+  },
+  {
+    "query": "FFKM elastomer",
+    "relevant": ["Perfluoroelastomer (FFKM/Kalrez)"],
+    "kind": "acronym"
+  },
+  {
+    "query": "EPDM",
+    "relevant": ["Ethylene Propylene Diene Monomer (EPDM)"],
+    "kind": "acronym"
+  },
+  {
+    "query": "ZTA ceramic",
+    "relevant": ["Zirconia Toughened Alumina (ZTA)"],
+    "kind": "acronym"
+  },
+  {
+    "query": "PZT",
+    "relevant": ["Lead Zirconate Titanate (PZT)"],
+    "kind": "acronym"
+  },
+  {
+    "query": "Y-TZP",
+    "relevant": ["Zirconia (Y-TZP)"],
+    "kind": "acronym"
+  },
+  {
+    "query": "CLT panel",
+    "relevant": ["Cross-Laminated Timber (CLT)"],
+    "kind": "acronym"
+  },
+  {
+    "query": "PAG synthetic lubricant",
+    "relevant": ["Synthetic Polyalkylene Glycol (PAG)"],
+    "kind": "acronym"
+  },
+  {
+    "query": "ADI cast iron",
+    "relevant": ["Austempered Ductile Iron (ADI)"],
+    "kind": "acronym"
+  },
+  {
+    "query": "60% tin 40% lead solder",
+    "relevant": ["Solder (60Sn/40Pb)"],
+    "kind": "formulation"
+  },
+  {
+    "query": "90/10 copper-nickel alloy",
+    "relevant": ["C70600 (CuNi 90/10)"],
+    "kind": "formulation"
+  },
+  {
+    "query": "platinum 10% iridium alloy",
+    "relevant": ["Platinum-10% Iridium"],
+    "kind": "formulation"
+  },
+  {
+    "query": "3Al2O3·2SiO2 aluminosilicate",
+    "relevant": ["Mullite (3Al2O3·2SiO2)"],
+    "kind": "formulation"
+  },
+  {
+    "query": "tungsten carbide with 10% cobalt binder",
+    "relevant": ["Tungsten Carbide (WC) 10% Co"],
+    "kind": "formulation"
+  },
+  {
+    "query": "2MgO·2Al2O3·5SiO2 magnesium aluminosilicate",
+    "relevant": ["Cordierite (2MgO·2Al2O3·5SiO2)"],
+    "kind": "formulation"
+  },
+  {
+    "query": "carbon fiber reinforced bismaleimide composite",
+    "relevant": ["CFRP (Carbon/Bismaleimide)"],
+    "kind": "formulation"
+  },
+  {
+    "query": "aluminum matrix with alumina particulate reinforcement",
+    "relevant": ["MMC (Aluminum/Alumina Particulate)"],
+    "kind": "formulation"
+  },
+  {
+    "query": "50/50 ethylene glycol water coolant",
+    "relevant": ["Ethylene Glycol (50/50 Water Mix)"],
+    "kind": "formulation"
+  },
+  {
+    "query": "tetrafluoroethylene propylene copolymer elastomer",
+    "relevant": ["Tetrafluoroethylene/Propylene (FEPM/Aflas)"],
+    "kind": "formulation"
+  },
+  {
+    "query": "iron-nickel alloy engineered for near-zero thermal expansion at room temperature",
+    "relevant": ["Invar 36"],
+    "kind": "descriptive"
+  },
+  {
+    "query": "non-toxic gallium-based alloy that remains liquid below room temperature",
+    "relevant": ["Galinstan"],
+    "kind": "descriptive"
+  },
+  {
+    "query": "equiatomic nickel-titanium metal exhibiting superelasticity and thermally recoverable deformation",
+    "relevant": ["Nitinol (Shape Memory Alloy)"],
+    "kind": "descriptive"
+  },
+  {
+    "query": "white mica-containing glass-ceramic that can be milled and turned with standard metalworking tools",
+    "relevant": ["Glass-Ceramic (Macor/Machinable)"],
+    "kind": "descriptive"
+  },
+  {
+    "query": "electrically insulating layered white solid with graphitic lubricity and high thermal conductivity",
+    "relevant": ["Boron Nitride (Hexagonal/h-BN)"],
+    "kind": "descriptive"
+  },
+  {
+    "query": "interior wall sheathing panel made from a calcium sulfate core sandwiched between thick paper sheets",
+    "relevant": ["Drywall (Gypsum Board)"],
+    "kind": "descriptive"
+  },
+  {
+    "query": "all-carbon refractory laminate reinforced with graphite fibers inside a pyrolytic carbon matrix",
+    "relevant": ["CMC (Carbon-Carbon Composite - C/C)"],
+    "kind": "descriptive"
+  },
+  {
+    "query": "heavy inert fluorinated dielectric gas widely used to quench arcs in high-voltage switchgear",
+    "relevant": ["Sulfur Hexafluoride (SF6)"],
+    "kind": "descriptive"
+  },
+  {
+    "query": "oil- and ozone-resistant chlorinated diene synthetic elastomer originally developed as a durable wetsuit material",
+    "relevant": ["Chloroprene Rubber (Neoprene/CR)"],
+    "kind": "descriptive"
+  },
+  {
+    "query": "optically clear cross-linked thermoset plastic commonly cast into lightweight scratch-resistant eyeglass lenses",
+    "relevant": ["Allyl Resin (CR-39)"],
+    "kind": "descriptive"
+  }
+]

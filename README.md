@@ -97,10 +97,8 @@ graph TD
 When an engineer submits a query, `SearchService.ProcessSearch` (`backend/services/search_service.go`) runs:
 
 1. **Cache check:** the normalized query is hashed (SHA-256) and checked against Redis first — an identical query never re-hits Gemini.
-2. **Parallel retrieval:** two goroutines run at the same time:
-   - **Vector path** — the query is embedded via `gemini-embedding-001` and matched against `materials.embedding` using pgvector's HNSW index (`ORDER BY embedding <=> $1`).
-   - **Intent + keyword path** — a separate Gemini call extracts structured constraints (min yield strength, max density, operating temperature) into JSON, which become parameterized SQL `WHERE` clauses.
-3. **Merge & rerank:** results from both paths are deduplicated by material ID, then stably reordered so materials whose category matches the requested industry domain are considered first.
+2. **Candidate search.** Gemini embeds the question and extracts constraints concurrently. Both retrieval paths apply the extracted numeric limits. PostgreSQL ranks up to 20 candidates per path using cosine similarity and full-text search, respectively.
+3. **Merge and rerank.** Reciprocal rank fusion combines the two lists by material ID. The service keeps five candidates and moves matching categories to the front while preserving their relative order.
 4. **Augmentation:** the top candidates are serialized into a structured prompt context — the LLM is explicitly told not to invent properties.
 5. **Generation:** Gemini returns structured JSON (recommendation, trade-offs, confidence score, cited source IDs, natural-language report).
 6. **Validation:** the response is schema-checked and every cited source ID must exist in the retrieved candidate set; on failure, a repair prompt is sent and the generation is retried (bounded attempts) before the request fails loudly rather than returning an unverified answer.
@@ -221,7 +219,7 @@ The API follows RESTful principles, secured via Bearer JWTs. A ready-to-import *
 
 ## Testing
 
-Testing is split into two layers, matched to what's actually practical to automate without spinning up Postgres/Redis/a live Gemini key:
+The [retrieval evaluation](eval/README.md) compares vector, keyword and combined rankings on 40 labeled queries with a local CPU model. It runs without a Gemini key. The [catalog regression test](#checking-numeric-filters) checks numeric constraints against pgvector.
 
 **1. Automated unit tests (`go test ./...`, run on every PR via CI)**
 Cover pure business logic that doesn't touch external services:
@@ -343,7 +341,7 @@ Deployment is fully automated via GitHub Actions (`.github/workflows/deploy-fron
 ## Performance Optimizations
 
 * **Parallel retrieval.** Keyword search can start once the intent is ready. Vector search waits for both the embedding and the intent.
-* **Candidate filtering.** Both queries apply numeric constraints before the five-result limit. Approximate vector indexes can return fewer rows under selective filters.
+* **Candidate filtering.** Both queries apply numeric constraints before the per-path limit of 20. Approximate vector indexes can return fewer rows under selective filters.
 * **Redis Caching:** Minimizes redundant LLM API calls (SHA-256-keyed, 30 min TTL) and stabilizes latency for repeated queries.
 * **Vite Bundling:** Frontend assets are optimized, tree-shaken, and minified during the CI build process.
 
@@ -359,9 +357,9 @@ This checks SQL filtering only. It does not measure embedding relevance or inten
 
 Honest list of what's intentionally not solved yet, and why:
 
-* **Single LLM provider.** All generation and embedding calls go through Gemini with no fallback. An outage or hard rate-limit currently fails the request rather than failing over to a second provider. Worth doing behind an `LLMProvider` interface, but deliberately not added speculatively without a second provider to actually test against.
-* **No retrieval-quality evaluation harness.** There's no `precision@k`/labeled query set to measure whether the vector+keyword retrieval is actually surfacing the *right* materials, only that it returns *some* validated materials. This is the natural next step for anyone extending the ML side of this project.
-* **No integration/E2E tests.** Unit tests cover pure logic (see [Testing](#testing)); the repository/handler layers (need a live Postgres) and the OAuth + chat UI flow (needs a browser) aren't automated yet.
+* **Single LLM provider.** Live generation and embedding calls go through Gemini with no fallback. An outage or hard rate-limit currently fails the request rather than failing over to a second provider. Worth doing behind an `LLMProvider` interface, but deliberately not added speculatively without a second provider to actually test against.
+* **Evaluation coverage.** The offline comparison uses MiniLM and exact vector search. The live Gemini and HNSW combination still needs a separate evaluation.
+* **Integration coverage.** The repository tests exercise PostgreSQL. OAuth, HTTP handlers and the chat UI still need automated end-to-end tests.
 * **No OpenAPI/Swagger spec.** The Postman collection and the API docs above are the source of truth for now; a generated spec would be the next step if the API surface grows.
 * **No CONTRIBUTING.md** documenting the local DB seeding process (`data/seed_db.py`) in detail beyond the inline script comments.
 

@@ -47,6 +47,19 @@ func TestCatalogConstraintsBeforeLimit(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := NewMaterialRepository(pool)
+	// Grade identifiers survive both punctuation and unrelated query words.
+	for _, test := range []struct{ query, want string }{
+		{"compare 4140 with other alloy steels", "AISI 4140"},
+		{"PVDF?", "Polyvinylidene Fluoride (PVDF)"},
+	} {
+		hits, err := repo.SearchByIntent(ctx, domain.SearchIntent{Domain: "Aerospace"}, test.query, 5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(hits) == 0 || hits[0].Name != test.want {
+			t.Fatalf("query %q did not rank %q first", test.query, test.want)
+		}
+	}
 	query := []float32{1, 0}
 	baseline, err := repo.SearchByVector(ctx, query, 5, domain.SearchIntent{})
 	if err != nil {

@@ -1,0 +1,121 @@
+kind,query,mode,hit_at_5,rr_at_5,ndcg_at_5,first_result
+grade,4140 chromoly steel,vector,1,0.200000,0.386853,M42
+grade,4140 chromoly steel,lexical,1,1.000000,1.000000,AISI 4140
+grade,4140 chromoly steel,fusion,1,1.000000,1.000000,AISI 4140
+grade,type 316L stainless steel,vector,1,1.000000,1.000000,316L
+grade,type 316L stainless steel,lexical,1,1.000000,1.000000,316L
+grade,type 316L stainless steel,fusion,1,1.000000,1.000000,316L
+grade,7075 aluminum alloy,vector,1,1.000000,1.000000,Aluminum 7075
+grade,7075 aluminum alloy,lexical,1,1.000000,1.000000,Aluminum 7075
+grade,7075 aluminum alloy,fusion,1,1.000000,1.000000,Aluminum 7075
+grade,Inconel 718,vector,1,1.000000,1.000000,Inconel 718
+grade,Inconel 718,lexical,1,1.000000,1.000000,Inconel 718
+grade,Inconel 718,fusion,1,1.000000,1.000000,Inconel 718
+grade,duplex stainless steel 2205,vector,1,1.000000,1.000000,Duplex 2205
+grade,duplex stainless steel 2205,lexical,1,1.000000,1.000000,Duplex 2205
+grade,duplex stainless steel 2205,fusion,1,1.000000,1.000000,Duplex 2205
+grade,Ti-6Al-4V ELI Grade 23,vector,1,1.000000,1.000000,Grade 23 (Ti-6Al-4V ELI)
+grade,Ti-6Al-4V ELI Grade 23,lexical,1,1.000000,1.000000,Grade 23 (Ti-6Al-4V ELI)
+grade,Ti-6Al-4V ELI Grade 23,fusion,1,1.000000,1.000000,Grade 23 (Ti-6Al-4V ELI)
+grade,99.5% purity alumina ceramic,vector,1,1.000000,1.000000,Alumina (Al2O3) 99.5%
+grade,99.5% purity alumina ceramic,lexical,1,1.000000,1.000000,Alumina (Al2O3) 99.5%
+grade,99.5% purity alumina ceramic,fusion,1,1.000000,1.000000,Alumina (Al2O3) 99.5%
+grade,Type V Portland cement,vector,1,0.500000,0.630930,Portland Cement Type IV
+grade,Type V Portland cement,lexical,1,1.000000,1.000000,Portland Cement Type V
+grade,Type V Portland cement,fusion,1,1.000000,1.000000,Portland Cement Type V
+grade,ISO VG 68 mineral oil,vector,1,1.000000,1.000000,Mineral Oil (ISO VG 68)
+grade,ISO VG 68 mineral oil,lexical,1,1.000000,1.000000,Mineral Oil (ISO VG 68)
+grade,ISO VG 68 mineral oil,fusion,1,1.000000,1.000000,Mineral Oil (ISO VG 68)
+grade,marine grade plywood,vector,1,1.000000,1.000000,Plywood (Marine Grade)
+grade,marine grade plywood,lexical,1,1.000000,1.000000,Plywood (Marine Grade)
+grade,marine grade plywood,fusion,1,1.000000,1.000000,Plywood (Marine Grade)
+acronym,PVDF,vector,1,1.000000,1.000000,Polyvinylidene Fluoride (PVDF)
+acronym,PVDF,lexical,1,1.000000,1.000000,Polyvinylidene Fluoride (PVDF)
+acronym,PVDF,fusion,1,1.000000,1.000000,Polyvinylidene Fluoride (PVDF)
+acronym,UHMWPE,vector,1,1.000000,1.000000,Polyethylene (UHMWPE)
+acronym,UHMWPE,lexical,1,1.000000,1.000000,Polyethylene (UHMWPE)
+acronym,UHMWPE,fusion,1,1.000000,1.000000,Polyethylene (UHMWPE)
+acronym,FFKM elastomer,vector,1,1.000000,1.000000,Perfluoroelastomer (FFKM/Kalrez)
+acronym,FFKM elastomer,lexical,1,0.500000,0.630930,Polyurethane Elastomer (EU - Polyether)
+acronym,FFKM elastomer,fusion,1,1.000000,1.000000,Perfluoroelastomer (FFKM/Kalrez)
+acronym,EPDM,vector,1,1.000000,1.000000,Ethylene Propylene Diene Monomer (EPDM)
+acronym,EPDM,lexical,1,1.000000,1.000000,Ethylene Propylene Diene Monomer (EPDM)
+acronym,EPDM,fusion,1,1.000000,1.000000,Ethylene Propylene Diene Monomer (EPDM)
+acronym,ZTA ceramic,vector,1,1.000000,1.000000,Zirconia Toughened Alumina (ZTA)
+acronym,ZTA ceramic,lexical,1,0.500000,0.630930,Glass-Ceramic (Macor/Machinable)
+acronym,ZTA ceramic,fusion,1,1.000000,1.000000,Zirconia Toughened Alumina (ZTA)
+acronym,PZT,vector,1,1.000000,1.000000,Lead Zirconate Titanate (PZT)
+acronym,PZT,lexical,1,1.000000,1.000000,Lead Zirconate Titanate (PZT)
+acronym,PZT,fusion,1,1.000000,1.000000,Lead Zirconate Titanate (PZT)
+acronym,Y-TZP,vector,1,1.000000,1.000000,Zirconia (Y-TZP)
+acronym,Y-TZP,lexical,1,1.000000,1.000000,Zirconia (Y-TZP)
+acronym,Y-TZP,fusion,1,1.000000,1.000000,Zirconia (Y-TZP)
+acronym,CLT panel,vector,1,1.000000,1.000000,Cross-Laminated Timber (CLT)
+acronym,CLT panel,lexical,1,1.000000,1.000000,Cross-Laminated Timber (CLT)
+acronym,CLT panel,fusion,1,1.000000,1.000000,Cross-Laminated Timber (CLT)
+acronym,PAG synthetic lubricant,vector,1,1.000000,1.000000,Synthetic Polyalkylene Glycol (PAG)
+acronym,PAG synthetic lubricant,lexical,1,1.000000,1.000000,Synthetic Polyalkylene Glycol (PAG)
+acronym,PAG synthetic lubricant,fusion,1,1.000000,1.000000,Synthetic Polyalkylene Glycol (PAG)
+acronym,ADI cast iron,vector,1,1.000000,1.000000,Austempered Ductile Iron (ADI)
+acronym,ADI cast iron,lexical,1,0.500000,0.630930,White Cast Iron
+acronym,ADI cast iron,fusion,1,0.500000,0.630930,White Cast Iron
+formulation,60% tin 40% lead solder,vector,1,1.000000,1.000000,Solder (60Sn/40Pb)
+formulation,60% tin 40% lead solder,lexical,0,0.000000,0.000000,Ductile 60-40-18
+formulation,60% tin 40% lead solder,fusion,1,0.500000,0.630930,Solder (Lead-Free SAC305)
+formulation,90/10 copper-nickel alloy,vector,1,1.000000,1.000000,C70600 (CuNi 90/10)
+formulation,90/10 copper-nickel alloy,lexical,1,1.000000,1.000000,C70600 (CuNi 90/10)
+formulation,90/10 copper-nickel alloy,fusion,1,1.000000,1.000000,C70600 (CuNi 90/10)
+formulation,platinum 10% iridium alloy,vector,1,1.000000,1.000000,Platinum-10% Iridium
+formulation,platinum 10% iridium alloy,lexical,1,1.000000,1.000000,Platinum-10% Iridium
+formulation,platinum 10% iridium alloy,fusion,1,1.000000,1.000000,Platinum-10% Iridium
+formulation,3Al2O3·2SiO2 aluminosilicate,vector,0,0.000000,0.000000,Alumina (Al2O3) 99.5%
+formulation,3Al2O3·2SiO2 aluminosilicate,lexical,1,1.000000,1.000000,Mullite (3Al2O3·2SiO2)
+formulation,3Al2O3·2SiO2 aluminosilicate,fusion,1,1.000000,1.000000,Mullite (3Al2O3·2SiO2)
+formulation,tungsten carbide with 10% cobalt binder,vector,1,1.000000,1.000000,Tungsten Carbide (WC) 10% Co
+formulation,tungsten carbide with 10% cobalt binder,lexical,1,1.000000,1.000000,Tungsten Carbide (WC) 10% Co
+formulation,tungsten carbide with 10% cobalt binder,fusion,1,1.000000,1.000000,Tungsten Carbide (WC) 10% Co
+formulation,2MgO·2Al2O3·5SiO2 magnesium aluminosilicate,vector,0,0.000000,0.000000,Spinel (MgAl2O4)
+formulation,2MgO·2Al2O3·5SiO2 magnesium aluminosilicate,lexical,1,1.000000,1.000000,Cordierite (2MgO·2Al2O3·5SiO2)
+formulation,2MgO·2Al2O3·5SiO2 magnesium aluminosilicate,fusion,0,0.000000,0.000000,Magnesium WE54
+formulation,carbon fiber reinforced bismaleimide composite,vector,1,0.500000,0.630930,Bismaleimide (BMI)
+formulation,carbon fiber reinforced bismaleimide composite,lexical,1,0.500000,0.630930,CMC (Carbon-Carbon Composite - C/C)
+formulation,carbon fiber reinforced bismaleimide composite,fusion,1,1.000000,1.000000,CFRP (Carbon/Bismaleimide)
+formulation,aluminum matrix with alumina particulate reinforcement,vector,0,0.000000,0.000000,Aluminum 2017
+formulation,aluminum matrix with alumina particulate reinforcement,lexical,1,1.000000,1.000000,MMC (Aluminum/Alumina Particulate)
+formulation,aluminum matrix with alumina particulate reinforcement,fusion,1,0.200000,0.386853,Aluminum 2024
+formulation,50/50 ethylene glycol water coolant,vector,1,1.000000,1.000000,Ethylene Glycol (50/50 Water Mix)
+formulation,50/50 ethylene glycol water coolant,lexical,1,1.000000,1.000000,Ethylene Glycol (50/50 Water Mix)
+formulation,50/50 ethylene glycol water coolant,fusion,1,1.000000,1.000000,Ethylene Glycol (50/50 Water Mix)
+formulation,tetrafluoroethylene propylene copolymer elastomer,vector,1,1.000000,1.000000,Tetrafluoroethylene/Propylene (FEPM/Aflas)
+formulation,tetrafluoroethylene propylene copolymer elastomer,lexical,1,1.000000,1.000000,Tetrafluoroethylene/Propylene (FEPM/Aflas)
+formulation,tetrafluoroethylene propylene copolymer elastomer,fusion,1,1.000000,1.000000,Tetrafluoroethylene/Propylene (FEPM/Aflas)
+descriptive,iron-nickel alloy engineered for near-zero thermal expansion at room temperature,vector,0,0.000000,0.000000,Nimonic 90
+descriptive,iron-nickel alloy engineered for near-zero thermal expansion at room temperature,lexical,0,0.000000,0.000000,White Cast Iron
+descriptive,iron-nickel alloy engineered for near-zero thermal expansion at room temperature,fusion,0,0.000000,0.000000,White Cast Iron
+descriptive,non-toxic gallium-based alloy that remains liquid below room temperature,vector,0,0.000000,0.000000,317L
+descriptive,non-toxic gallium-based alloy that remains liquid below room temperature,lexical,0,0.000000,0.000000,Nitinol (Shape Memory Alloy)
+descriptive,non-toxic gallium-based alloy that remains liquid below room temperature,fusion,0,0.000000,0.000000,Liquid Argon (Cryogenic)
+descriptive,equiatomic nickel-titanium metal exhibiting superelasticity and thermally recoverable deformation,vector,0,0.000000,0.000000,Nimonic 90
+descriptive,equiatomic nickel-titanium metal exhibiting superelasticity and thermally recoverable deformation,lexical,0,0.000000,0.000000,MMC (Titanium/SiC Fiber)
+descriptive,equiatomic nickel-titanium metal exhibiting superelasticity and thermally recoverable deformation,fusion,0,0.000000,0.000000,MMC (Titanium/SiC Fiber)
+descriptive,white mica-containing glass-ceramic that can be milled and turned with standard metalworking tools,vector,1,0.250000,0.430677,Fused Quartz (Clear)
+descriptive,white mica-containing glass-ceramic that can be milled and turned with standard metalworking tools,lexical,1,1.000000,1.000000,Glass-Ceramic (Macor/Machinable)
+descriptive,white mica-containing glass-ceramic that can be milled and turned with standard metalworking tools,fusion,1,1.000000,1.000000,Glass-Ceramic (Macor/Machinable)
+descriptive,electrically insulating layered white solid with graphitic lubricity and high thermal conductivity,vector,0,0.000000,0.000000,Graphite Dry Lube
+descriptive,electrically insulating layered white solid with graphitic lubricity and high thermal conductivity,lexical,0,0.000000,0.000000,High-Density Fiberboard (HDF)
+descriptive,electrically insulating layered white solid with graphitic lubricity and high thermal conductivity,fusion,0,0.000000,0.000000,High-Density Fiberboard (HDF)
+descriptive,interior wall sheathing panel made from a calcium sulfate core sandwiched between thick paper sheets,vector,1,1.000000,1.000000,Drywall (Gypsum Board)
+descriptive,interior wall sheathing panel made from a calcium sulfate core sandwiched between thick paper sheets,lexical,0,0.000000,0.000000,Calcium Sulfonate Grease
+descriptive,interior wall sheathing panel made from a calcium sulfate core sandwiched between thick paper sheets,fusion,1,0.333333,0.500000,Calcium Sulfoaluminate Cement
+descriptive,all-carbon refractory laminate reinforced with graphite fibers inside a pyrolytic carbon matrix,vector,0,0.000000,0.000000,CFRP (Carbon/Epoxy) Woven Fabric
+descriptive,all-carbon refractory laminate reinforced with graphite fibers inside a pyrolytic carbon matrix,lexical,1,1.000000,1.000000,CMC (Carbon-Carbon Composite - C/C)
+descriptive,all-carbon refractory laminate reinforced with graphite fibers inside a pyrolytic carbon matrix,fusion,1,0.333333,0.500000,CFRP (Carbon/Epoxy) Woven Fabric
+descriptive,heavy inert fluorinated dielectric gas widely used to quench arcs in high-voltage switchgear,vector,1,1.000000,1.000000,Sulfur Hexafluoride (SF6)
+descriptive,heavy inert fluorinated dielectric gas widely used to quench arcs in high-voltage switchgear,lexical,0,0.000000,0.000000,Methane (CH4/Natural Gas)
+descriptive,heavy inert fluorinated dielectric gas widely used to quench arcs in high-voltage switchgear,fusion,1,0.200000,0.386853,Carbon Monoxide (CO)
+descriptive,oil- and ozone-resistant chlorinated diene synthetic elastomer originally developed as a durable wetsuit material,vector,1,1.000000,1.000000,Chloroprene Rubber (Neoprene/CR)
+descriptive,oil- and ozone-resistant chlorinated diene synthetic elastomer originally developed as a durable wetsuit material,lexical,0,0.000000,0.000000,Synthetic Ester Oil
+descriptive,oil- and ozone-resistant chlorinated diene synthetic elastomer originally developed as a durable wetsuit material,fusion,1,0.200000,0.386853,Polyurethane Elastomer (EU - Polyether)
+descriptive,optically clear cross-linked thermoset plastic commonly cast into lightweight scratch-resistant eyeglass lenses,vector,0,0.000000,0.000000,Unsaturated Polyester Resin (Orthophthalic)
+descriptive,optically clear cross-linked thermoset plastic commonly cast into lightweight scratch-resistant eyeglass lenses,lexical,0,0.000000,0.000000,White Cast Iron
+descriptive,optically clear cross-linked thermoset plastic commonly cast into lightweight scratch-resistant eyeglass lenses,fusion,0,0.000000,0.000000,Silicone Resin (Thermoset)

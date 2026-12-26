@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -115,29 +116,52 @@ func (r *materialRepository) SearchByVector(ctx context.Context, embedding []flo
 	return out, rows.Err()
 }
 
-func (r *materialRepository) SearchByIntent(ctx context.Context, intent domain.SearchIntent, query string, limit int) ([]domain.MaterialCandidate, error) {
-	clauses := []string{"(name ILIKE $1 OR category ILIKE $1 OR formula ILIKE $1 OR subcategory ILIKE $1)"}
-	args := []any{"%" + strings.ReplaceAll(query, " ", "%") + "%"}
+// Only alphanumeric tokens enter the text query. Match grades, abbreviations
+// and names even when a natural-language question surrounds the identifier.
+var word = regexp.MustCompile(`[\p{L}\p{N}]+`)
 
-	if intent.Domain != "" {
-		args = append(args, "%"+intent.Domain+"%")
-		clauses = append(clauses, fmt.Sprintf("(category ILIKE $%d OR subcategory ILIKE $%d)", len(args), len(args)))
+func lexicalTerms(query string) string {
+	var terms []string
+	for _, token := range word.FindAllString(strings.ToLower(query), 64) {
+		// Keep short symbols such as In, As and W for material names.
+		switch token {
+		case "the", "and", "for", "from", "with", "into":
+			continue
+		}
+		terms = append(terms, token)
+		if len(terms) == 32 {
+			break
+		}
 	}
+	return strings.Join(terms, " | ")
+}
 
-	filters, args := physicalFilters(intent, args)
-	clauses = append(clauses, filters...)
-
+func (r *materialRepository) SearchByIntent(ctx context.Context, intent domain.SearchIntent, query string, limit int) ([]domain.MaterialCandidate, error) {
+	terms := lexicalTerms(query)
+	filters, args := physicalFilters(intent, []any{terms})
+	// An explicitly blank query can request a numeric-only search. Punctuation
+	// and filler words should never contribute an unranked list to fusion.
+	if terms == "" && (len(filters) == 0 || strings.TrimSpace(query) != "") {
+		return nil, nil
+	}
+	clauses := append([]string{"(q IS NULL OR doc @@ q)"}, filters...)
+	// Industry is a soft preference in the service. A sector like "aerospace"
+	// is not a catalog category like "metals" or "polymers".
 	args = append(args, limit)
+	// Use the simple dictionary to avoid stemming short alloy identifiers.
+	// Splitting punctuation on both sides handles e.g. Ti-6Al-4V.
 	sqlQuery := fmt.Sprintf(`
-		%s
-		FROM materials
+		%s FROM materials
+		CROSS JOIN LATERAL (SELECT
+			setweight(to_tsvector('simple', regexp_replace(name, '[^[:alnum:]]+', ' ', 'g')), 'A') ||
+			setweight(to_tsvector('simple', regexp_replace(coalesce(subcategory, ''), '[^[:alnum:]]+', ' ', 'g')), 'B') ||
+			setweight(to_tsvector('simple', regexp_replace(concat_ws(' ', category, formula), '[^[:alnum:]]+', ' ', 'g')), 'C')
+			AS doc) document
+		CROSS JOIN (SELECT to_tsquery('simple', NULLIF($1::text, '')) AS q) search
 		WHERE %s
-		ORDER BY
-			CASE WHEN (specific_properties->>'yield_strength') IS NULL THEN 1 ELSE 0 END,
-			(specific_properties->>'yield_strength')::float DESC NULLS LAST,
-			name ASC
-		LIMIT $%d;
-	`, selectAllCols, strings.Join(clauses, " AND "), len(args))
+		ORDER BY ts_rank_cd(doc, q) DESC NULLS LAST,
+			(specific_properties->>'yield_strength')::float DESC NULLS LAST, name, id
+		LIMIT $%d`, selectAllCols, strings.Join(clauses, " AND "), len(args))
 
 	rows, err := r.pool.Query(ctx, sqlQuery, args...)
 	if err != nil {

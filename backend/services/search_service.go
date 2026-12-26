@@ -17,6 +17,7 @@ import (
 	"github.com/vivekwar/materials-mind/backend/db" // For redis cache
 	"github.com/vivekwar/materials-mind/backend/domain"
 	"github.com/vivekwar/materials-mind/backend/repositories"
+	"github.com/vivekwar/materials-mind/backend/retrieval"
 	"github.com/vivekwar/materials-mind/backend/utils"
 )
 
@@ -46,7 +47,7 @@ func (s *searchService) ProcessSearch(ctx context.Context, query string, industr
 	normalizedQuery := s.normalizeSearchQuery(query)
 
 	// Check cache IMMEDIATELY based on the query to save all Gemini API calls!
-	cacheKey := s.cacheKeyFor("search:v3", normalizedQuery+":"+industryDomain)
+	cacheKey := s.cacheKeyFor("search:v4", normalizedQuery+":"+industryDomain)
 	if cached, ok := s.getCachedStructuredRecommendation(ctx, cacheKey); ok {
 		return cached, nil
 	}
@@ -76,7 +77,7 @@ func (s *searchService) ProcessSearch(ctx context.Context, query string, industr
 		case <-ctx.Done():
 			return
 		case intent := <-intentReady:
-			out, err := s.repo.SearchByVector(ctx, v, maxSearchResults, intent)
+			out, err := s.repo.SearchByVector(ctx, v, retrieval.PoolDepth, intent)
 			vectorResults <- result{out, err}
 		}
 	}()
@@ -86,7 +87,7 @@ func (s *searchService) ProcessSearch(ctx context.Context, query string, industr
 		return nil, fmt.Errorf("extract material constraints: %w", err)
 	}
 	intentReady <- intent
-	keywords, kwErr := s.repo.SearchByIntent(ctx, intent, normalizedQuery, maxSearchResults)
+	keywords, kwErr := s.repo.SearchByIntent(ctx, intent, normalizedQuery, retrieval.PoolDepth)
 	var vecRes result
 	select {
 	case <-ctx.Done():
@@ -103,31 +104,7 @@ func (s *searchService) ProcessSearch(ctx context.Context, query string, industr
 		log.Printf("keyword path error: %v", kwErr)
 	}
 
-	merged := make([]domain.MaterialCandidate, 0, maxSearchResults)
-	seen := make(map[int64]struct{})
-	for _, m := range vecRes.candidates {
-		if _, ok := seen[m.ID]; ok {
-			continue
-		}
-		merged = append(merged, m)
-		seen[m.ID] = struct{}{}
-		if len(merged) >= maxSearchResults {
-			break
-		}
-	}
-	if len(merged) < maxSearchResults {
-		for _, m := range keywords {
-			if _, ok := seen[m.ID]; ok {
-				continue
-			}
-			merged = append(merged, m)
-			seen[m.ID] = struct{}{}
-			if len(merged) >= maxSearchResults {
-				break
-			}
-		}
-	}
-
+	merged := retrieval.Fuse(vecRes.candidates, keywords, maxSearchResults)
 	if len(merged) == 0 {
 		return &domain.StructuredRecommendation{
 			RecommendedMaterial: "None Found",
@@ -143,6 +120,9 @@ func (s *searchService) ProcessSearch(ctx context.Context, query string, industr
 	// requested industry domain first, so the LLM's context window leads with
 	// the most contextually relevant materials. Stable sort preserves the
 	// underlying vector/keyword relevance order within each group.
+	if industryDomain == "" {
+		industryDomain = intent.Domain
+	}
 	if industryDomain != "" {
 		domainLower := strings.ToLower(industryDomain)
 		sort.SliceStable(merged, func(i, j int) bool {
