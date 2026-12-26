@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"strings"
 	"testing"
 
@@ -77,7 +78,7 @@ func TestValidateRecommendation_SuccessNormalizesFields(t *testing.T) {
 
 func TestValidateRecommendation_FailsForOutOfRangeConfidenceScore(t *testing.T) {
 	s := &searchService{}
-	
+
 	candidates := []domain.MaterialCandidate{{ID: 10, Name: "A", Category: "X", YieldStrength: 100}}
 	rec := &domain.StructuredRecommendation{
 		RecommendedMaterial: "Material-A",
@@ -100,7 +101,7 @@ func TestValidateRecommendation_FailsForOutOfRangeConfidenceScore(t *testing.T) 
 
 func TestValidateRecommendation_FailsForUnknownSource(t *testing.T) {
 	s := &searchService{}
-	
+
 	candidates := []domain.MaterialCandidate{{ID: 10, Name: "A", Category: "X", YieldStrength: 100}}
 	rec := &domain.StructuredRecommendation{
 		RecommendedMaterial: "Material-A",
@@ -144,5 +145,18 @@ func TestNormalizeSearchQuery(t *testing.T) {
 	out := s.normalizeSearchQuery("  titanium   frame\n\tfor   drone ")
 	if out != "titanium frame for drone" {
 		t.Fatalf("unexpected normalized query: %q", out)
+	}
+}
+
+// In the offline test environment there is no Gemini client. Do not enter
+// either repository path with empty limits when intent extraction fails.
+func TestSearchStopsOnIntentFailure(t *testing.T) {
+	if GeminiClient != nil {
+		t.Skip("requires the offline client configuration")
+	}
+	service := NewSearchService(nil)
+	got, err := service.ProcessSearch(context.Background(), "density under 3 g/cm3", "")
+	if got != nil || err == nil || !strings.Contains(err.Error(), "extract material constraints") {
+		t.Fatalf("expected intent error, got %v and %v", got, err)
 	}
 }

@@ -14,10 +14,10 @@ import (
 	"time"
 
 	"github.com/google/generative-ai-go/genai"
+	"github.com/vivekwar/materials-mind/backend/db" // For redis cache
 	"github.com/vivekwar/materials-mind/backend/domain"
 	"github.com/vivekwar/materials-mind/backend/repositories"
 	"github.com/vivekwar/materials-mind/backend/utils"
-	"github.com/vivekwar/materials-mind/backend/db" // For redis cache
 )
 
 const (
@@ -46,69 +46,61 @@ func (s *searchService) ProcessSearch(ctx context.Context, query string, industr
 	normalizedQuery := s.normalizeSearchQuery(query)
 
 	// Check cache IMMEDIATELY based on the query to save all Gemini API calls!
-	cacheKey := s.cacheKeyFor("search:v2", normalizedQuery+":"+industryDomain)
+	cacheKey := s.cacheKeyFor("search:v3", normalizedQuery+":"+industryDomain)
 	if cached, ok := s.getCachedStructuredRecommendation(ctx, cacheKey); ok {
 		return cached, nil
 	}
 
-	type intentResult struct {
-		intent domain.SearchIntent
-		err    error
-	}
-	intentCh := make(chan intentResult, 1)
-
-	// Run Intent Extraction concurrently
-	go func() {
-		intent, err := s.extractSearchIntent(ctx, normalizedQuery)
-		intentCh <- intentResult{intent, err}
-	}()
-
-	type resultOrErr struct {
+	// Overlap the two model calls, then let both SQL paths use the same
+	// extracted bounds. Never silently fall back to unrestricted suggestions.
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	type result struct {
 		candidates []domain.MaterialCandidate
 		err        error
 	}
-
-	vecCh := make(chan resultOrErr, 1)
-	kwCh := make(chan resultOrErr, 1)
-
-	// Vector path (starts IMMEDIATELY, fully parallel with intent extraction)
+	intentReady := make(chan domain.SearchIntent, 1)
+	vectorResults := make(chan result, 1)
 	go func() {
 		var v []float32
-		var embErr error
 		err := utils.Backoff(ctx, 3, 500*time.Millisecond, 5*time.Second, func() error {
-			v, embErr = GetEmbedding(ctx, normalizedQuery)
-			return embErr
+			var err error
+			v, err = GetEmbedding(ctx, normalizedQuery)
+			return err
 		})
 		if err != nil {
-			vecCh <- resultOrErr{nil, fmt.Errorf("embedding failed: %w", err)}
+			vectorResults <- result{nil, fmt.Errorf("embedding failed: %w", err)}
 			return
 		}
-
-		out, qErr := s.repo.SearchByVector(ctx, v, maxSearchResults, "")
-		vecCh <- resultOrErr{out, qErr}
+		select {
+		case <-ctx.Done():
+			return
+		case intent := <-intentReady:
+			out, err := s.repo.SearchByVector(ctx, v, maxSearchResults, intent)
+			vectorResults <- result{out, err}
+		}
 	}()
 
-	// Wait for intent to start keyword search
-	iRes := <-intentCh
-	intent := iRes.intent
-	if iRes.err != nil {
-		log.Printf("intent extraction failed: %v", iRes.err)
+	intent, err := s.extractSearchIntent(ctx, normalizedQuery)
+	if err != nil {
+		return nil, fmt.Errorf("extract material constraints: %w", err)
 	}
-
-	// Keyword path
-	go func() {
-		out, qErr := s.repo.SearchByIntent(ctx, intent, normalizedQuery, maxSearchResults)
-		kwCh <- resultOrErr{out, qErr}
-	}()
-
-	vecRes := <-vecCh
-	kwRes := <-kwCh
-
+	intentReady <- intent
+	keywords, kwErr := s.repo.SearchByIntent(ctx, intent, normalizedQuery, maxSearchResults)
+	var vecRes result
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case vecRes = <-vectorResults:
+	}
+	if vecRes.err != nil && kwErr != nil {
+		return nil, errors.Join(vecRes.err, kwErr)
+	}
 	if vecRes.err != nil {
 		log.Printf("vector path error: %v", vecRes.err)
 	}
-	if kwRes.err != nil {
-		log.Printf("keyword path error: %v", kwRes.err)
+	if kwErr != nil {
+		log.Printf("keyword path error: %v", kwErr)
 	}
 
 	merged := make([]domain.MaterialCandidate, 0, maxSearchResults)
@@ -124,7 +116,7 @@ func (s *searchService) ProcessSearch(ctx context.Context, query string, industr
 		}
 	}
 	if len(merged) < maxSearchResults {
-		for _, m := range kwRes.candidates {
+		for _, m := range keywords {
 			if _, ok := seen[m.ID]; ok {
 				continue
 			}
@@ -141,7 +133,7 @@ func (s *searchService) ProcessSearch(ctx context.Context, query string, industr
 			RecommendedMaterial: "None Found",
 			Confidence:          "Low",
 			ConfidenceScore:     0.0,
-			WhyItMatches:        []string{"No materials in the database meet your strict physical or thermal constraints."},
+			WhyItMatches:        []string{"No matching candidates were retrieved with the current filters."},
 			TradeOffs:           []string{"Consider relaxing your temperature or strength requirements."},
 			Report:              "I could not find matching materials for this query. Please add more constraints like strength, weight, temperature, or budget.",
 		}, nil
@@ -200,10 +192,10 @@ User Query: %s`, query)
 	}
 	model := GetGenerativeModel()
 	model.ResponseMIMEType = "application/json"
-	
+
 	var resp *genai.GenerateContentResponse
 	var err error
-	utils.Backoff(ctx, 5, 5*time.Second, 60*time.Second, func() error {
+	err = utils.Backoff(ctx, 5, 5*time.Second, 60*time.Second, func() error {
 		resp, err = model.GenerateContent(ctx, genai.Text(prompt))
 		return err
 	})
@@ -223,7 +215,7 @@ User Query: %s`, query)
 	clean = strings.TrimPrefix(clean, "```")
 	clean = strings.TrimSuffix(clean, "```")
 	clean = strings.TrimSpace(clean)
-	
+
 	if err := json.Unmarshal([]byte(clean), &intent); err != nil {
 		return domain.SearchIntent{}, fmt.Errorf("failed to parse intent json: %w", err)
 	}
@@ -652,10 +644,10 @@ User Message: "%s"`, query)
 
 func (s *searchService) ProcessSearchStream(ctx context.Context, query string, industryDomain string) (<-chan domain.StreamEvent, error) {
 	out := make(chan domain.StreamEvent, 100)
-	
+
 	go func() {
 		defer close(out)
-		
+
 		recommendation, err := s.ProcessSearch(ctx, query, industryDomain)
 		if err != nil {
 			out <- domain.StreamEvent{Type: "error", Data: "An error occurred while processing your search."}
@@ -669,10 +661,10 @@ func (s *searchService) ProcessSearchStream(ctx context.Context, query string, i
 		}
 
 		out <- domain.StreamEvent{Type: "structured_result", Data: string(structuredJSON)}
-		
+
 		out <- domain.StreamEvent{Type: "message", Data: recommendation.Report}
 		out <- domain.StreamEvent{Type: "done", Data: "true"}
 	}()
-	
+
 	return out, nil
 }

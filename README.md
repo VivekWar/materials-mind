@@ -25,7 +25,7 @@
 
 ## At a Glance
 
-- **Hybrid retrieval, not a vector-search wrapper.** `pgvector` cosine similarity and LLM-extracted SQL constraint filtering run **concurrently via goroutines**, get merged and deduplicated, then **reranked by domain relevance** before ever reaching the LLM.
+- **Hybrid retrieval.** Vector and keyword searches apply the same numeric filters before selecting candidates. The service merges the two lists, removes duplicates and prioritizes matching categories.
 - **Hallucination guardrails, not blind trust.** Every recommendation is schema-validated, and every cited material ID is cross-checked against what was actually retrieved. A mismatch triggers an automatic repair-prompt retry instead of silently returning unverified output.
 - **Production concerns handled, not ignored.** Graceful shutdown on `SIGTERM`, cost-control quotas enforced consistently across every LLM-backed route, a CI test gate on every pull request, and Redis-cached responses to cut redundant API spend.
 
@@ -63,7 +63,7 @@ Selecting the optimal material for a specific engineering application (e.g., aer
 
 ## Key Features
 
-* **Hybrid RAG Semantic Search:** Combines `pgvector` similarity matching with strict SQL constraint filtering (e.g., enforcing `yield_strength >= X` or `max_density <= Y`), run **concurrently** via goroutines so total latency is bounded by the slower path, not the sum of both.
+* **Hybrid retrieval.** The service embeds the query while extracting search constraints. Both SQL queries enforce the extracted yield strength, density and temperature limits. A failed extraction returns an error.
 * **Domain-Aware Reranking:** When a user specifies an industry domain (Aerospace, Automotive, etc.), retrieved candidates are stably reordered so category-matching materials lead the LLM's context window.
 * **Hallucination Guardrails:** Every LLM recommendation is schema-validated and cross-checked so cited material IDs must exist in the actual retrieved candidate set; a mismatch triggers an automatic repair-prompt retry instead of silently returning bad data.
 * **Engineering Intelligence Chat:** Persistent chat workspaces that maintain context for complex, multi-turn material engineering discussions.
@@ -342,10 +342,18 @@ Deployment is fully automated via GitHub Actions (`.github/workflows/deploy-fron
 
 ## Performance Optimizations
 
-* **Parallel Retrieval:** Vector search, intent extraction, and keyword search run concurrently via goroutines rather than sequentially.
-* **Hybrid Execution:** By allowing SQL `WHERE` constraints to pre-filter rows before vector similarity is executed, query latencies on large datasets are significantly reduced.
+* **Parallel retrieval.** Keyword search can start once the intent is ready. Vector search waits for both the embedding and the intent.
+* **Candidate filtering.** Both queries apply numeric constraints before the five-result limit. Approximate vector indexes can return fewer rows under selective filters.
 * **Redis Caching:** Minimizes redundant LLM API calls (SHA-256-keyed, 30 min TTL) and stabilizes latency for repeated queries.
 * **Vite Bundling:** Frontend assets are optimized, tree-shaken, and minified during the CI build process.
+
+## Checking numeric filters
+
+From `backend/`, run `go test ./...` for the unit tests. To run the [catalog regression test](backend/repositories/catalog_test.go), set `MATERIALS_TEST_DATABASE_URL` to a test PostgreSQL database with pgvector enabled and run `go test -count=1 -v ./repositories -run TestCatalog`.
+
+The test loads 500 catalog records into a temporary table. Synthetic vectors deliberately rank five unsuitable records first. With a yield strength minimum of 350 MPa, a density ceiling of 4.5 g/cm³ and a temperature input of 150 °C, 70 records pass the catalog rules. The filtered query returns five eligible rows. Reducing the density ceiling to 3 g/cm³ returns none.
+
+This checks SQL filtering only. It does not measure embedding relevance or intent extraction accuracy. The temperature rule uses glass transition when present and otherwise requires a melting point 100 °C above the input. It is a screening heuristic and cannot establish a safe operating temperature.
 
 ## Known Trade-offs & Next Steps
 
